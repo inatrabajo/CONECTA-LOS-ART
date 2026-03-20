@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conecta — Leyes Cibercrimen Chile</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --s1: #111118;
+  --s2: #1a1a26;
+  --acc: #6C63FF;
+  --grn: #00D9A3;
+  --red: #FF4D6D;
+  --amb: #FFB703;
+  --txt: #f0f0f8;
+  --mut: #666680;
+  --mono: 'JetBrains Mono', monospace;
+  --body: 'Outfit', sans-serif;
+  --disp: 'Bebas Neue', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--txt);
+  font-family:var(--body);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ANIMATED BG */
+.bg-fx {
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+}
+.orb {
+  position:absolute;border-radius:50%;filter:blur(80px);opacity:0.18;animation:drift 12s ease-in-out infinite;
+}
+.orb1{width:600px;height:600px;background:var(--acc);top:-200px;left:-200px;animation-delay:0s;}
+.orb2{width:500px;height:500px;background:var(--grn);bottom:-200px;right:-100px;animation-delay:-4s;}
+.orb3{width:400px;height:400px;background:var(--red);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:-8s;}
+@keyframes drift{
+  0%,100%{transform:translate(0,0) scale(1);}
+  33%{transform:translate(30px,-20px) scale(1.05);}
+  66%{transform:translate(-20px,30px) scale(0.95);}
+}
+.grid-lines{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(108,99,255,0.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(108,99,255,0.04) 1px,transparent 1px);
+  background-size:48px 48px;
+}
+.noise{
+  position:absolute;inset:0;opacity:0.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* LAYOUT */
+.container{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:2rem 1.5rem 5rem;}
+
+/* HEADER */
+header{
+  text-align:center;padding:3.5rem 0 2rem;
+  animation:slideDown .8s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-30px);}to{opacity:1;transform:translateY(0);}}
+
+.header-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--grn);border:1px solid rgba(0,217,163,.3);
+  padding:6px 14px;border-radius:2px;margin-bottom:1.5rem;
+  background:rgba(0,217,163,.05);
+}
+.header-badge::before{
+  content:'';width:6px;height:6px;border-radius:50%;background:var(--grn);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.5);}}
+
+h1{
+  font-family:var(--disp);
+  font-size:clamp(3rem,8vw,6rem);
+  letter-spacing:.02em;
+  line-height:.95;
+  margin-bottom:1rem;
+}
+h1 .c1{color:var(--acc);}
+h1 .c2{color:var(--grn);}
+h1 .c3{color:var(--txt);}
+
+.sub{color:var(--mut);font-size:15px;font-weight:300;max-width:500px;margin:0 auto 2rem;}
+
+/* MODE SELECTOR */
+.mode-bar{
+  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem;
+  animation:fadeUp .6s .3s both;
+}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+.mode-btn{
+  padding:10px 20px;border-radius:6px;
+  border:1px solid rgba(255,255,255,.1);
+  background:var(--s1);color:var(--mut);
+  font-family:var(--body);font-size:13px;font-weight:500;
+  cursor:pointer;transition:all .25s;
+  position:relative;overflow:hidden;
+}
+.mode-btn::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--acc),var(--grn));
+  opacity:0;transition:opacity .25s;
+}
+.mode-btn:hover{color:var(--txt);border-color:var(--acc);}
+.mode-btn.active{
+  color:#fff;border-color:transparent;
+}
+.mode-btn.active::after{opacity:1;}
+.mode-btn span{position:relative;z-index:1;}
+
+/* GAME AREA */
+.game-wrap{animation:fadeUp .6s .5s both;}
+
+/* SCORE BAR */
+.score-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--s1);border:1px solid rgba(255,255,255,.07);
+  border-radius:10px;padding:1rem 1.5rem;margin-bottom:1.5rem;
+  flex-wrap:wrap;gap:12px;
+}
+.score-item{display:flex;flex-direction:column;align-items:center;gap:2px;}
+.score-val{
+  font-family:var(--disp);font-size:2rem;letter-spacing:.05em;
+  background:linear-gradient(135deg,var(--acc),var(--grn));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.score-lbl{font-family:var(--mono);font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;}
+
+.prog-wrap{flex:1;min-width:150px;}
+.prog-bar{height:6px;background:rgba(255,255,255,.07);border-radius:3px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--grn));border-radius:3px;transition:width .5s cubic-bezier(.16,1,.3,1);}
+
+.btn-reset{
+  padding:8px 18px;border-radius:6px;
+  border:1px solid rgba(255,255,255,.1);
+  background:transparent;color:var(--mut);
+  font-family:var(--body);font-size:13px;cursor:pointer;
+  transition:all .2s;
+}
+.btn-reset:hover{color:var(--txt);border-color:var(--acc);background:rgba(108,99,255,.1);}
+
+/* INSTRUCTIONS */
+.instructions{
+  font-family:var(--mono);font-size:11px;color:var(--mut);
+  text-align:center;margin-bottom:1.5rem;letter-spacing:.05em;
+  padding:10px;border:1px dashed rgba(255,255,255,.08);border-radius:6px;
+  background:rgba(255,255,255,.02);
+}
+
+/* DRAG GAME */
+.drag-game{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;}
+
+.drag-col-title{
+  font-family:var(--mono);font-size:10px;color:var(--mut);
+  text-transform:uppercase;letter-spacing:.12em;
+  margin-bottom:.8rem;padding-bottom:.5rem;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.drag-items{display:flex;flex-direction:column;gap:10px;}
+
+.drag-card{
+  padding:14px 16px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.1);
+  background:var(--s1);
+  cursor:grab;
+  transition:all .2s;
+  position:relative;
+  overflow:hidden;
+  user-select:none;
+}
+.drag-card::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--acc);border-radius:3px 0 0 3px;
+}
+.drag-card.law21::before{background:var(--grn);}
+.drag-card:hover{
+  border-color:var(--acc);
+  background:var(--s2);
+  transform:translateX(4px);
+  box-shadow:0 0 20px rgba(108,99,255,.15);
+}
+.drag-card.law21:hover{border-color:var(--grn);box-shadow:0 0 20px rgba(0,217,163,.15);}
+.drag-card.dragging{
+  opacity:.5;transform:scale(.97);cursor:grabbing;
+}
+.drag-card.matched{
+  border-color:var(--grn);background:rgba(0,217,163,.08);cursor:default;
+  animation:matchPop .4s cubic-bezier(.16,1,.3,1);
+}
+.drag-card.matched::before{background:var(--grn);}
+.drag-card.wrong-anim{animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+@keyframes matchPop{0%{transform:scale(.95);}50%{transform:scale(1.03);}100%{transform:scale(1);}}
+
+.drag-card-art{
+  font-family:var(--mono);font-size:10px;color:var(--acc);
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:5px;
+}
+.drag-card.law21 .drag-card-art{color:var(--grn);}
+.drag-card-text{font-size:13px;color:var(--txt);line-height:1.5;}
+.matched-icon{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  width:22px;height:22px;border-radius:50%;
+  background:var(--grn);display:flex;align-items:center;justify-content:center;
+  font-size:12px;opacity:0;transition:opacity .3s;
+}
+.drag-card.matched .matched-icon{opacity:1;}
+
+/* DROP ZONES */
+.drop-zone{
+  padding:14px 16px;border-radius:10px;
+  border:1px dashed rgba(255,255,255,.15);
+  background:rgba(255,255,255,.02);
+  min-height:64px;
+  transition:all .2s;
+  position:relative;
+  display:flex;align-items:center;
+}
+.drop-zone.over{
+  border-color:var(--acc);
+  background:rgba(108,99,255,.08);
+  box-shadow:0 0 20px rgba(108,99,255,.2);
+}
+.drop-zone.filled{
+  border-style:solid;border-color:var(--grn);
+  background:rgba(0,217,163,.06);
+}
+.drop-zone.wrong{
+  border-color:var(--red);background:rgba(255,77,109,.08);
+  animation:shake .4s ease;
+}
+.drop-label{
+  font-family:var(--mono);font-size:10px;color:var(--mut);
+  text-transform:uppercase;letter-spacing:.1em;
+  position:absolute;top:-9px;left:12px;
+  background:var(--bg);padding:0 6px;
+}
+.drop-content{font-size:13px;color:var(--txt);line-height:1.5;}
+.drop-placeholder{font-size:12px;color:rgba(255,255,255,.2);font-style:italic;}
+
+/* CLICK GAME */
+.click-game{display:flex;flex-direction:column;gap:12px;}
+.click-pair{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  padding:16px;border-radius:12px;
+  background:var(--s1);border:1px solid rgba(255,255,255,.07);
+  transition:all .3s;
+}
+.click-pair.matched-pair{
+  border-color:var(--grn);background:rgba(0,217,163,.06);
+  animation:matchPop .4s cubic-bezier(.16,1,.3,1);
+}
+.click-pair.wrong-pair{
+  border-color:var(--red);background:rgba(255,77,109,.06);
+  animation:shake .4s ease;
+}
+
+.click-item{
+  padding:12px 14px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03);
+  cursor:pointer;transition:all .2s;
+  position:relative;overflow:hidden;
+}
+.click-item::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,var(--acc),var(--grn));
+  opacity:0;transition:opacity .2s;
+}
+.click-item:hover{border-color:rgba(108,99,255,.5);}
+.click-item.selected{
+  border-color:var(--acc);
+}
+.click-item.selected::after{opacity:.08;}
+.click-item.matched-item{
+  border-color:var(--grn);cursor:default;
+}
+.click-item.matched-item::after{opacity:.08;background:var(--grn);}
+.click-item-label{
+  font-family:var(--mono);font-size:9px;color:var(--acc);
+  text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;
+  position:relative;z-index:1;
+}
+.click-item.def .click-item-label{color:var(--amb);}
+.click-item-text{font-size:12px;color:var(--txt);line-height:1.5;position:relative;z-index:1;}
+
+/* WIN SCREEN */
+.win-screen{
+  text-align:center;padding:4rem 2rem;
+  background:var(--s1);border:1px solid rgba(255,255,255,.08);
+  border-radius:16px;display:none;
+  animation:fadeUp .5s both;
+}
+.win-screen.show{display:block;}
+.win-trophy{
+  font-size:5rem;margin-bottom:1rem;
+  animation:bounce 1s ease infinite;
+}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+.win-title{
+  font-family:var(--disp);font-size:3.5rem;letter-spacing:.05em;
+  background:linear-gradient(135deg,var(--acc),var(--grn));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:.5rem;
+}
+.win-sub{color:var(--mut);font-size:15px;margin-bottom:2rem;}
+.win-stats{
+  display:flex;gap:1.5rem;justify-content:center;margin-bottom:2rem;flex-wrap:wrap;
+}
+.win-stat{
+  background:var(--s2);border:1px solid rgba(255,255,255,.08);
+  border-radius:10px;padding:1rem 1.5rem;
+}
+.win-stat-val{font-family:var(--disp);font-size:2.5rem;color:var(--grn);}
+.win-stat-lbl{font-family:var(--mono);font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.1em;}
+.btn-primary{
+  padding:14px 32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--acc),#8B5CF6);
+  border:none;color:#fff;font-family:var(--body);font-size:15px;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 8px 30px rgba(108,99,255,.3);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(108,99,255,.4);}
+.btn-primary:active{transform:translateY(0);}
+
+/* CONFETTI */
+.confetti-piece{
+  position:fixed;width:8px;height:8px;border-radius:2px;
+  animation:confettiFall 3s ease-in forwards;
+  pointer-events:none;z-index:999;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(-20px) rotate(0deg);opacity:1;}
+  100%{transform:translateY(100vh) rotate(720deg);opacity:0;}
+}
+
+/* PARTICLES */
+.particle{
+  position:fixed;width:4px;height:4px;border-radius:50%;
+  pointer-events:none;z-index:999;
+  animation:particlePop .6s ease-out forwards;
+}
+@keyframes particlePop{
+  0%{transform:scale(0);opacity:1;}
+  50%{opacity:1;}
+  100%{transform:scale(1) translate(var(--tx),var(--ty));opacity:0;}
+}
+
+@media(max-width:600px){
+  .drag-game{grid-template-columns:1fr;}
+  .click-pair{grid-template-columns:1fr;}
+  h1{font-size:3rem;}
+  .win-stats{flex-direction:column;align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-fx">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="grid-lines"></div>
+  <div class="noise"></div>
+</div>
+
+<div class="container">
+
+  <header>
+    <div class="header-badge">Juego de estudio · Ciberdelitos Chile</div>
+    <h1>
+      <span class="c1">CONECTA</span><br>
+      <span class="c2">LOS</span> <span class="c3">ARTÍCULOS</span>
+    </h1>
+    <p class="sub">Une cada artículo con su definición. Dos modos de juego disponibles.</p>
+  </header>
+
+  <div class="mode-bar">
+    <button class="mode-btn active" onclick="setMode('drag',this)"><span>⟳ Arrastrar y soltar</span></button>
+    <button class="mode-btn" onclick="setMode('click',this)"><span>⚡ Clic rápido</span></button>
+  </div>
+
+  <div class="game-wrap">
+    <div class="score-bar">
+      <div class="score-item">
+        <div class="score-val" id="s-correct">0</div>
+        <div class="score-lbl">Correctas</div>
+      </div>
+      <div class="score-item">
+        <div class="score-val" id="s-wrong">0</div>
+        <div class="score-lbl">Errores</div>
+      </div>
+      <div class="prog-wrap">
+        <div class="score-lbl" style="text-align:center;" id="prog-txt">0 / 8</div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+      <button class="btn-reset" onclick="resetGame()">↺ Reiniciar</button>
+    </div>
+
+    <div class="instructions" id="instructions">
+      Arrastra cada artículo desde la columna izquierda hasta su definición correcta en la derecha
+    </div>
+
+    <div id="game-container"></div>
+    <div class="win-screen" id="win-screen">
+      <div class="win-trophy">🏆</div>
+      <div class="win-title">¡PERFECTO!</div>
+      <div class="win-sub">Dominaste todos los artículos</div>
+      <div class="win-stats">
+        <div class="win-stat"><div class="win-stat-val" id="ws-correct">0</div><div class="win-stat-lbl">Correctas</div></div>
+        <div class="win-stat"><div class="win-stat-val" id="ws-wrong" style="color:var(--red)">0</div><div class="win-stat-lbl">Errores</div></div>
+        <div class="win-stat"><div class="win-stat-val" id="ws-time">0s</div><div class="win-stat-lbl">Tiempo</div></div>
+      </div>
+      <button class="btn-primary" onclick="resetGame()">Jugar de nuevo</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DATA = [
+  {
+    round: 'Ley 19.223',
+    color: 'acc',
+    pairs: [
+      {art:'Art. 1 — Ley 19.223', def:'Sabotaje informático: destruir o inutilizar maliciosamente un sistema de tratamiento de información o impedir su funcionamiento. Agravado si causa grave daño económico.'},
+      {art:'Art. 2 — Ley 19.223', def:'Espionaje informático: interceptar o acceder a un sistema con ÁNIMO DE APODERARSE O CONOCER la información. El ánimo especial era casi imposible de probar.'},
+      {art:'Art. 3 — Ley 19.223', def:'Daño a datos: alterar, dañar o destruir maliciosamente datos de un sistema. No cubría el cifrado por ransomware.'},
+      {art:'Art. 4 — Ley 19.223', def:'Revelación indebida: revelar o difundir maliciosamente datos de un sistema. Pena agravada si el autor era el responsable del sistema.'},
+    ]
+  },
+  {
+    round: 'Ley 21.459 — Título I (Delitos)',
+    color: 'grn',
+    pairs: [
+      {art:'Art. 1 — Ley 21.459', def:'Ataque a la integridad del sistema: obstaculizar o impedir el funcionamiento de un sistema informático, incluyendo ataques DDoS mediante transmisión masiva de datos.'},
+      {art:'Art. 2 — Ley 21.459', def:'Acceso ilícito (hacking): acceder sin autorización superando barreras técnicas. El ánimo ya no es requisito del tipo base sino hipótesis agravada con mayor pena.'},
+      {art:'Art. 3 — Ley 21.459', def:'Interceptación ilícita: capturar transmisiones no públicas por medios técnicos. Segunda hipótesis: captura de datos mediante emisiones electromagnéticas (ataques TEMPEST).'},
+      {art:'Art. 4 — Ley 21.459', def:'Ataque a la integridad de los datos: alterar, dañar o suprimir datos informáticos, siempre que cause un daño grave al titular de esos datos.'},
+      {art:'Art. 5 — Ley 21.459', def:'Falsificación informática: introducir o alterar datos con intención de que sean tomados como auténticos. Agravante: empleado público abusando de su cargo (pena más alta de la ley).'},
+      {art:'Art. 6 — Ley 21.459', def:'Receptación de datos: comercializar datos provenientes de los arts. 2, 3 y 5, conociendo su origen ilícito o no pudiendo menos que conocerlo (dolo eventual).'},
+      {art:'Art. 7 — Ley 21.459', def:'Fraude informático: manipular un sistema para obtener beneficio económico causando perjuicio. Pena escalonada según monto: hasta 4 / 4–40 / 40–400 / más de 400 UTM.'},
+      {art:'Art. 8 — Ley 21.459', def:'Abuso de dispositivos: suministrar herramientas creadas principalmente para cometer delitos de los arts. 1–4 o fraude con tarjetas (Ley 20.009). Delito de preparación.'},
+    ]
+  },
+  {
+    round: 'Ley 21.459 — Títulos II y III',
+    color: 'grn',
+    pairs: [
+      {art:'Art. 9 — Ley 21.459', def:'Atenuante especial de cooperación eficaz: suministrar datos precisos, verídicos y comprobables para esclarecer hechos o identificar responsables. Rebaja la pena hasta en un grado.'},
+      {art:'Art. 10 — Ley 21.459', def:'Agravantes especiales (aumentan pena en 1 grado): abuso de confianza en el sistema, abuso de vulnerabilidad de niños/adultos mayores, afectación de servicios de utilidad pública o procesos electorales.'},
+      {art:'Art. 11 — Ley 21.459', def:'Legitimados activos para querella: el Ministro del Interior y Delegados presidenciales pueden querellarse cuando las conductas interrumpan un servicio de utilidad pública.'},
+      {art:'Art. 12 — Ley 21.459', def:'Medios técnicos de investigación (con autorización judicial): interceptación de comunicaciones, fotografía/filmación y agentes encubiertos digitales en canales cerrados.'},
+      {art:'Art. 13 — Ley 21.459', def:'Comiso de especies: caen en comiso instrumentos, efectos y utilidades del delito. Si no es posible el decomiso físico, se aplica comiso a una suma de dinero equivalente.'},
+      {art:'Art. 14 — Ley 21.459', def:'Preservación y custodia de evidencia digital: el Fiscal Nacional dicta instrucciones sobre estándares de preservación de antecedentes en formato electrónico.'},
+      {art:'Art. 15 — Ley 21.459', def:'Definiciones legales: datos informáticos (incluye programas), sistema informático (todo dispositivo para tratamiento automatizado de datos) y prestadores de servicios.'},
+      {art:'Art. 21 — Ley 21.459', def:'Derogación íntegra de la Ley 19.223. Toda referencia legal a la Ley 19.223 se entiende hecha a la Ley 21.459. La derogación es total, no quedan artículos residuales.'},
+    ]
+  }
+];
+
+let mode = 'drag';
+let currentRound = 0;
+let correct = 0;
+let wrong = 0;
+let matched = 0;
+let total = 0;
+let startTime = null;
+let dragSrc = null;
+let clickSelected = null;
+let clickType = null;
+
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('instructions').textContent =
+    m === 'drag'
+      ? 'Arrastra cada artículo desde la columna izquierda hasta su definición correcta en la derecha'
+      : 'Haz clic en un artículo y luego en su definición correcta para conectarlos';
+  resetGame();
+}
+
+function resetGame() {
+  correct = 0; wrong = 0; matched = 0; total = 0;
+  startTime = Date.now();
+  document.getElementById('s-correct').textContent = '0';
+  document.getElementById('s-wrong').textContent = '0';
+  document.getElementById('win-screen').classList.remove('show');
+  currentRound = 0;
+  buildRound();
+}
+
+function buildRound() {
+  const round = DATA[currentRound];
+  const pairs = shuffle([...round.pairs]);
+  total = pairs.length;
+  updateProgress();
+
+  if (mode === 'drag') buildDragGame(pairs, round);
+  else buildClickGame(pairs, round);
+}
+
+function buildDragGame(pairs, round) {
+  const defs = shuffle([...pairs]);
+  const isLaw21 = round.color === 'grn';
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--${round.color});text-transform:uppercase;letter-spacing:.1em;margin-bottom:.3rem;">${round.round}</div>
+    </div>
+    <div class="drag-game">
+      <div>
+        <div class="drag-col-title">Artículos — arrastra</div>
+        <div class="drag-items" id="drag-src">
+  `;
+
+  pairs.forEach((p, i) => {
+    html += `
+      <div class="drag-card ${isLaw21 ? 'law21' : ''}" draggable="true"
+           data-id="${i}" data-art="${encodeURIComponent(p.art)}">
+        <div class="drag-card-art">${p.art}</div>
+        <div class="drag-card-text" style="color:var(--mut);font-size:11px;">Arrastra aquí →</div>
+        <div class="matched-icon">✓</div>
+      </div>
+    `;
+  });
+
+  html += `</div></div><div>
+    <div class="drag-col-title">Definiciones — suelta aquí</div>
+    <div class="drag-items" id="drag-dst">
+  `;
+
+  defs.forEach((p, i) => {
+    html += `
+      <div class="drop-zone" data-art="${encodeURIComponent(p.art)}" data-id="${i}">
+        <div class="drop-label">${isLaw21 ? '21.459' : '19.223'}</div>
+        <div class="drop-placeholder" id="ph-${i}">${p.def}</div>
+      </div>
+    `;
+  });
+
+  html += `</div></div></div>`;
+  document.getElementById('game-container').innerHTML = html;
+  initDragListeners();
+}
+
+function initDragListeners() {
+  document.querySelectorAll('.drag-card:not(.matched)').forEach(card => {
+    card.addEventListener('dragstart', e => {
+      dragSrc = card;
+      card.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', card.dataset.art);
+    });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging');
+      dragSrc = null;
+    });
+  });
+
+  document.querySelectorAll('.drop-zone:not(.filled)').forEach(zone => {
+    zone.addEventListener('dragover', e => {
+      e.preventDefault();
+      zone.classList.add('over');
+    });
+    zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('over');
+      if (!dragSrc) return;
+      const srcArt = dragSrc.dataset.art;
+      const dstArt = zone.dataset.art;
+      if (srcArt === dstArt) {
+        // CORRECT
+        correct++;
+        matched++;
+        dragSrc.classList.add('matched');
+        dragSrc.draggable = false;
+        zone.classList.add('filled');
+        zone.innerHTML = `<div class="drop-label" style="color:var(--grn)">✓ correcto</div><div class="drop-content">${decodeURIComponent(dstArt).split('—')[0].trim()}<br><span style="font-size:11px;color:var(--mut)">${zone.querySelector('.drop-placeholder')?.textContent || ''}</span></div>`;
+        spawnParticles(e.clientX, e.clientY, '#00D9A3');
+        updateScores();
+        if (matched === total) setTimeout(checkWin, 400);
+      } else {
+        // WRONG
+        wrong++;
+        zone.classList.add('wrong');
+        dragSrc.classList.add('wrong-anim');
+        setTimeout(() => {
+          zone.classList.remove('wrong');
+          dragSrc.classList.remove('wrong-anim');
+        }, 500);
+        updateScores();
+      }
+    });
+  });
+}
+
+function buildClickGame(pairs, round) {
+  const isLaw21 = round.color === 'grn';
+  const shuffledDefs = shuffle([...pairs]);
+
+  let html = `
+    <div style="margin-bottom:1rem;">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--${round.color});text-transform:uppercase;letter-spacing:.1em;">${round.round}</div>
+      <div style="font-size:12px;color:var(--mut);margin-top:4px;">Haz clic en un artículo y luego en su definición</div>
+    </div>
+    <div class="click-game" id="click-game">
+  `;
+
+  pairs.forEach((p, i) => {
+    const matchedDef = shuffledDefs[i];
+    html += `
+      <div class="click-pair" id="pair-${i}">
+        <div class="click-item art ${isLaw21 ? 'law21' : ''}" data-art="${encodeURIComponent(p.art)}" data-pair="${i}" onclick="clickArt(this)">
+          <div class="click-item-label">Artículo</div>
+          <div class="click-item-text">${p.art}</div>
+        </div>
+        <div class="click-item def" data-art="${encodeURIComponent(matchedDef.art)}" data-pair="${i}" onclick="clickDef(this)">
+          <div class="click-item-label">Definición</div>
+          <div class="click-item-text">${matchedDef.def}</div>
+        </div>
+      </div>
+    `;
+  });
+
+  html += '</div>';
+  document.getElementById('game-container').innerHTML = html;
+}
+
+function clickArt(el) {
+  if (el.classList.contains('matched-item')) return;
+  document.querySelectorAll('.click-item.art.selected').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  clickSelected = el;
+  clickType = 'art';
+}
+
+function clickDef(el) {
+  if (el.classList.contains('matched-item')) return;
+  if (!clickSelected || clickType !== 'art') {
+    document.querySelectorAll('.click-item.def.selected').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    clickSelected = el;
+    clickType = 'def';
+    return;
+  }
+
+  const artEl = clickSelected;
+  const defEl = el;
+
+  if (artEl.dataset.art === defEl.dataset.art) {
+    // CORRECT
+    correct++; matched++;
+    artEl.classList.remove('selected');
+    artEl.classList.add('matched-item');
+    defEl.classList.add('matched-item');
+    const pairId = artEl.dataset.pair;
+    document.getElementById('pair-' + pairId)?.classList.add('matched-pair');
+    spawnParticles(
+      defEl.getBoundingClientRect().left + defEl.offsetWidth/2,
+      defEl.getBoundingClientRect().top + defEl.offsetHeight/2,
+      '#00D9A3'
+    );
+    clickSelected = null; clickType = null;
+    updateScores();
+    if (matched === total) setTimeout(checkWin, 400);
+  } else {
+    // WRONG
+    wrong++;
+    artEl.classList.remove('selected');
+
+    // Find which pair the def belongs to and flash wrong
+    const pairId = artEl.dataset.pair;
+    const pairEl = document.getElementById('pair-' + pairId);
+    if (pairEl) {
+      pairEl.classList.add('wrong-pair');
+      setTimeout(() => pairEl.classList.remove('wrong-pair'), 500);
+    }
+    clickSelected = null; clickType = null;
+    updateScores();
+  }
+}
+
+function checkWin() {
+  matched = 0;
+  currentRound++;
+  if (currentRound < DATA.length) {
+    correct = 0; wrong = 0;
+    buildRound();
+    return;
+  }
+  // ALL DONE
+  const elapsed = Math.round((Date.now() - startTime) / 1000);
+  document.getElementById('ws-correct').textContent = correct;
+  document.getElementById('ws-wrong').textContent = wrong;
+  document.getElementById('ws-time').textContent = elapsed + 's';
+  document.getElementById('win-screen').classList.add('show');
+  document.getElementById('game-container').innerHTML = '';
+  launchConfetti();
+}
+
+function updateScores() {
+  document.getElementById('s-correct').textContent = correct;
+  document.getElementById('s-wrong').textContent = wrong;
+  updateProgress();
+}
+
+function updateProgress() {
+  const tot = DATA[currentRound]?.pairs.length || total;
+  document.getElementById('prog-txt').textContent = matched + ' / ' + tot;
+  document.getElementById('prog-fill').style.width = (matched / tot * 100) + '%';
+}
+
+function spawnParticles(x, y, color) {
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (Math.PI * 2 * i) / 12;
+    const dist = 40 + Math.random() * 40;
+    p.style.cssText = `
+      left:${x}px;top:${y}px;
+      background:${color};
+      --tx:${Math.cos(angle) * dist}px;
+      --ty:${Math.sin(angle) * dist}px;
+      animation-delay:${Math.random() * 0.1}s;
+    `;
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 700);
+  }
+}
+
+function launchConfetti() {
+  const colors = ['#6C63FF','#00D9A3','#FFB703','#FF4D6D','#fff'];
+  for (let i = 0; i < 80; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti-piece';
+      c.style.cssText = `
+        left:${Math.random() * 100}vw;
+        top:-20px;
+        background:${colors[Math.floor(Math.random() * colors.length)]};
+        transform:rotate(${Math.random() * 360}deg);
+        animation-duration:${2 + Math.random() * 2}s;
+        animation-delay:${Math.random() * 1}s;
+        width:${6 + Math.random() * 8}px;
+        height:${6 + Math.random() * 8}px;
+        border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// Init
+resetGame();
+</script>
+</body>
+</html>
